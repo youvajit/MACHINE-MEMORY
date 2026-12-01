@@ -4,12 +4,14 @@ A Windows-first, floating desktop assistant built with Python and PySide6.
 
 ## Current build
 - Frameless floating desktop window that stays above other windows.
-- Draggable character panel with a gently animated clock-style character.
+- Draggable desktop companion panel.
+- Original, vector-drawn full-body clock mascot (face, arms, gloves, legs and shoes).
+- Continuous idle bobbing and blinking animation.
+- Listening, thinking and speaking visual states (visual demos only; microphone/audio/AI are not connected yet).
 - Local chat interface scaffold.
-- Clean separation between UI and future AI/voice services.
 
 ## Planned build stages
-1. Desktop character and chat UI (current).
+1. Full-body desktop character and chat UI (implemented in this branch).
 2. AI conversation with a user-provided API key stored locally, never committed.
 3. Speech input and spoken responses.
 4. User-approved desktop actions with confirmation for consequential operations.
