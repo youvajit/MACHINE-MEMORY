@@ -1,53 +1,42 @@
-# MACHINE-MEMORY
+# Miss Minutes — Desktop Companion
 
-AI-assisted machine sound anomaly detection using uploaded WAV recordings. The app extracts MFCC, RMS energy, spectral centroid and zero-crossing-rate features, learns a per-machine normal baseline with Isolation Forest, and flags recordings that differ from that baseline.
+A Windows-first, floating desktop assistant built with Python and PySide6.
 
-IMPORTANT: An acoustic anomaly is an unusual sound pattern, not proof of a mechanical fault. Treat results as decision-support signals alongside inspection and maintenance procedures. The displayed health index is relative, not a calibrated probability or certified machine-health measurement.
+## Current build
+- Frameless floating desktop window that stays above other windows.
+- Draggable character panel with a gently animated clock-style character.
+- Local chat interface scaffold.
+- Clean separation between UI and future AI/voice services.
 
-## Features
-- Industrial dark dashboard and recent analysis counters.
-- WAV upload and acoustic feature extraction.
-- Per-machine baseline training from at least five normal recordings.
-- Isolation Forest anomaly detection.
-- NORMAL / ABNORMAL result, relative anomaly score and health index.
-- SQLite history, machine profiles and record deletion.
-- Feature chart visualization.
+## Planned build stages
+1. Desktop character and chat UI (current).
+2. AI conversation with a user-provided API key stored locally, never committed.
+3. Speech input and spoken responses.
+4. User-approved desktop actions with confirmation for consequential operations.
+5. Windows executable packaging with PyInstaller.
 
-## Windows setup
-1. Install Python 3.10–3.12 and enable Add Python to PATH.
-2. Download this repository as ZIP and extract it.
-3. Open Command Prompt in the extracted project folder.
-4. Create and activate a virtual environment:
-   py -3.11 -m venv .venv
-   .venv\Scripts\activate
-5. Install packages:
-   python -m pip install --upgrade pip
-   pip install -r requirements.txt
-6. Start:
-   python app.py
-7. Open http://127.0.0.1:5000
+## Requirements
+- Windows 10/11
+- Python 3.10 or newer
 
-## First use
-1. Select a machine profile or add one.
-2. Upload at least 5 WAV recordings captured during normal operation and click Train baseline.
-3. Upload a separate WAV file and click Analyze sound.
-4. Review the result and analysis history.
+## Run on Windows
+```powershell
+py -m venv .venv
+.venv\\Scripts\\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python main.py
+```
 
-## Limits
-- WAV only in this initial version.
-- Maximum upload size: 25 MB.
-- Up to 30 seconds are analyzed per recording.
-- Audio shorter than 0.25 seconds is rejected.
-- Keep baseline recordings representative of normal machine speed, load, microphone position and environment. Recording conditions affect results.
+## Build an executable
+After testing the app locally:
+```powershell
+pyinstaller --noconfirm --onefile --windowed --name MissMinutes main.py
+```
+The executable will be created in the `dist` folder.
 
-## Project structure
-app.py, config.py, requirements.txt, database/, services/, templates/, static/, tests/.
+## Security
+Do not commit API keys, passwords, or personal tokens. Desktop actions will be restricted to explicit, user-approved commands. The microphone will have a visible active state and user-controlled start/stop.
 
-## Tests
-Run: pytest
-
-## Privacy and security
-Audio is processed by the local Flask app. Uploaded audio is deleted after feature extraction; analysis metadata is saved in local SQLite. Do not expose the development server publicly without authentication, HTTPS, production server configuration and security review.
-
-## Current scope
-This is an educational MVP. PDF reports, downloadable waveform preview, production deployment hardening and advanced threshold calibration are not yet implemented.
+## License and character assets
+This is an original clock-themed assistant concept. Use original artwork and branding rather than copyrighted show assets.
