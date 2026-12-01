@@ -3,10 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
-instance/
-uploads/*
-!uploads/.gitkeep
-reports/*
-!reports/.gitkeep
 *.db
+build/
+dist/
+*.spec
 .pytest_cache/
