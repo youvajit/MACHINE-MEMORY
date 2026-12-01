@@ -20,6 +20,9 @@ class ClockCharacter(QWidget):
         self.talking = False
         self.mood = "idle"
         self._blink_countdown = 0
+        self._press_global = None
+        self._window_offset = None
+        self._dragged = False
         self._tick = QTimer(self)
         self._tick.timeout.connect(self._advance)
         self._tick.start(40)
@@ -42,8 +45,32 @@ class ClockCharacter(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            self.clicked.emit()
+            self._press_global = event.globalPosition().toPoint()
+            self._window_offset = self._press_global - self.window().frameGeometry().topLeft()
+            self._dragged = False
             event.accept()
+        else:
+            super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._press_global is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            current = event.globalPosition().toPoint()
+            if (current - self._press_global).manhattanLength() >= 6:
+                self._dragged = True
+                self.window().move(current - self._window_offset)
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            if not self._dragged:
+                self.clicked.emit()
+            self._press_global = None
+            self._window_offset = None
+            event.accept()
+        else:
+            super().mouseReleaseEvent(event)
 
     def paintEvent(self, event):
         p = QPainter(self)
