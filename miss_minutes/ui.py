@@ -1,10 +1,11 @@
-"""Floating Miss Minutes desktop companion UI (first build stage)."""
-from PySide6.QtCore import Qt, QTimer
+"""Floating Miss Minutes desktop companion UI."""
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton,
     QTextEdit, QFrame
 )
+from .character import ClockCharacter
 
 
 class MissMinutesWindow(QWidget):
@@ -17,14 +18,10 @@ class MissMinutesWindow(QWidget):
             Qt.WindowType.Tool
         )
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.resize(370, 510)
+        self.resize(390, 690)
         self._drag_offset = None
+        self._listening = False
         self._build_ui()
-
-        self._pulse_state = False
-        self._timer = QTimer(self)
-        self._timer.timeout.connect(self._animate_character)
-        self._timer.start(850)
 
     def _build_ui(self):
         root = QVBoxLayout(self)
@@ -44,8 +41,8 @@ class MissMinutesWindow(QWidget):
             QPushButton:hover { background: #edc66f; }
         """)
         layout = QVBoxLayout(panel)
-        layout.setContentsMargins(16, 14, 16, 16)
-        layout.setSpacing(10)
+        layout.setContentsMargins(16, 12, 16, 14)
+        layout.setSpacing(8)
 
         top = QHBoxLayout()
         title = QLabel("MISS MINUTES")
@@ -58,22 +55,21 @@ class MissMinutesWindow(QWidget):
         top.addWidget(close_btn)
         layout.addLayout(top)
 
-        self.character = QLabel("◷")
-        self.character.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.character.setFont(QFont("Segoe UI Symbol", 76, QFont.Weight.Bold))
-        self.character.setStyleSheet("color: #e4b957;")
-        layout.addWidget(self.character)
+        self.character = ClockCharacter()
+        self.character.clicked.connect(self._on_character_clicked)
+        layout.addWidget(self.character, 3)
 
-        self.status = QLabel("READY • TVA DESK ASSISTANT")
+        self.status = QLabel("READY • DESKTOP COMPANION")
         self.status.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.status.setStyleSheet("color: #b8c0d8; letter-spacing: 2px;")
         layout.addWidget(self.status)
 
         self.chat = QTextEdit()
         self.chat.setReadOnly(True)
-        self.chat.setFont(QFont("Segoe UI", 10))
-        self.chat.append("Miss Minutes: Hello! I'm Miss Minutes. Your desktop companion is ready.\n")
-        layout.addWidget(self.chat, 1)
+        self.chat.setFont(QFont("Segoe UI", 9))
+        self.chat.setMaximumHeight(115)
+        self.chat.append("Miss Minutes: Hi! I'm here on your desktop. Click my character to switch to listening mode.\n")
+        layout.addWidget(self.chat)
 
         row = QHBoxLayout()
         self.entry = QLineEdit()
@@ -85,26 +81,33 @@ class MissMinutesWindow(QWidget):
         row.addWidget(send_btn)
         layout.addLayout(row)
 
-        note = QLabel("Voice and AI connection are coming in the next build stage.")
+        note = QLabel("Character animation is live • Voice and AI are next")
         note.setAlignment(Qt.AlignmentFlag.AlignCenter)
         note.setStyleSheet("color: #8d96b0; font-size: 10px;")
         layout.addWidget(note)
-
         root.addWidget(panel)
+
+    def _on_character_clicked(self):
+        self._listening = not self._listening
+        if self._listening:
+            self.character.set_mood("listening")
+            self.status.setText("LISTENING MODE • VOICE NOT CONNECTED YET")
+            self.chat.append("Miss Minutes: I'm in listening mode. Microphone support is coming next.")
+        else:
+            self.character.set_mood("idle")
+            self.status.setText("READY • DESKTOP COMPANION")
 
     def _send_message(self):
         message = self.entry.text().strip()
         if not message:
             return
         self.chat.append(f"You: {message}")
-        self.chat.append("Miss Minutes: I received that. AI conversation will be connected in the next stage.\n")
+        self.character.set_mood("thinking")
+        self.status.setText("THINKING • AI NOT CONNECTED YET")
+        self.chat.append("Miss Minutes: Message received! AI conversation will be connected in the next stage.\n")
+        self.character.set_mood("speaking")
+        self.status.setText("SPEAKING ANIMATION • AUDIO NOT CONNECTED")
         self.entry.clear()
-
-    def _animate_character(self):
-        self._pulse_state = not self._pulse_state
-        self.character.setStyleSheet(
-            "color: #f0cf78;" if self._pulse_state else "color: #d6a84f;"
-        )
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
